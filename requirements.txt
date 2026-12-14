@@ -1,0 +1,24 @@
+# EVyTH 2022 · Python 3.12 · Notebooks 01 a 03
+# JupyterLab permite ejecutar también los notebooks 04 a 13 con el kernel de R.
+
+# Interfaz, kernel y presentación de resultados
+jupyterlab==4.6.7
+ipykernel==7.4.0
+ipython==9.19.1
+Jinja2==3.1.6
+
+# Procesamiento de microdatos y archivos Parquet
+numpy==2.3.5
+pandas==2.2.3
+pyarrow==26.0.1
+
+# Estadísticas descriptivas y gráficos
+matplotlib==3.10.8
+seaborn==0.13.2
+scipy==1.17.0
+
+# Cartografía provincial
+geopandas==1.2.1
+pyogrio==0.13.0
+pyproj==3.8.0
+shapely==2.2.0
