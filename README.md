@@ -7,29 +7,25 @@ El trabajo compara Elastic Net, Random Forest y XGBoost para predecir el logarit
 
 ## Cómo reproducir el trabajo
 
-| Recorrido | Qué permite reproducir | Requisitos |
+El repositorio permite seguir dos recorridos según la etapa que se desee reproducir:
+
+| Recorrido | Qué permite reproducir | Notebooks |
 | --- | --- | --- |
-| [Trabajo completo](#trabajo-completo) | Desde los microdatos hasta la interpretación del modelo. Notebooks **01 a 03 en Python** y **04 a 13 en R**. | Python 3.12 y R 4.6.2 |
-| [Solo R](#solo-r) | Desde la partición de la muestra hasta la interpretación del modelo. Notebooks **04 a 13**. | R 4.6.2 |
+| **Trabajo completo** | Desde la preparación de los microdatos y el análisis descriptivo hasta la interpretación del modelo. | **01 a 03 en Python** y **04 a 13 en R** |
+| **Solo la etapa de Machine Learning** | Desde la partición de la muestra hasta la evaluación e interpretación del modelo, utilizando la base ya preparada. | **04 a 13 en R** |
 
-La base [bases_procesadas/evyth_2022_ml.parquet](bases_procesadas/evyth_2022_ml.parquet) es la salida del 03 y la entrada del 04. Se incluye para poder comenzar directamente en R. Al ejecutar el trabajo completo, el 03 la vuelve a generar en la misma ubicación.
+Para ambos recorridos en VS Code, seguir los pasos de instalación que se detallan a continuación. El repositorio incluye la [base de modelización generada en el notebook 03](bases_procesadas/evyth_2022_ml.parquet), que permite comenzar directamente desde el notebook 04 con el kernel de R.
 
-### Descargar el proyecto
+## 1. Abrir el proyecto en Visual Studio Code
 
-1. En GitHub, seleccionar **Code → Download ZIP** y descomprimir el archivo descargado. También se puede clonar el repositorio.
-2. Abrir la carpeta que contiene los 13 notebooks y este README. Conservar la estructura de carpetas y dejar comprimidos `evyth_microdatos.csv.gz` y `provincia.zip` dentro de `bases_crudas/`.
-3. Abrir una terminal en esa carpeta. En VS Code, usar **Archivo → Abrir carpeta** y luego **Terminal → Nueva terminal**. En Windows, los comandos de esta guía corresponden al **Símbolo del sistema (CMD)**.
-4. Instalar [R](https://cran.r-project.org/) y verificar la versión con `Rscript --version`. Se utilizó **R 4.6.2**. Si Windows no reconoce el comando, agregar la carpeta `bin` de la instalación de R al `PATH` y volver a abrir la terminal.
+1. Instalar [Python 3.12](https://www.python.org/downloads/release/python-31210/), [R 4.6.2](https://cran.r-project.org/) y [VS Code](https://code.visualstudio.com/).
+2. En VS Code, instalar las extensiones [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) y [Jupyter](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) de Microsoft.
+3. Descargar o clonar el repositorio desde GitHub. Conservar la estructura de carpetas y los archivos de `bases_crudas/`, incluidos los archivos comprimidos.
+4. En VS Code, elegir **Archivo → Abrir carpeta**, seleccionar la carpeta que contiene los 13 notebooks y abrir **Terminal → Nueva terminal**.
 
-La primera instalación de paquetes requiere conexión a internet. A continuación, elegir **uno** de los dos recorridos.
+## 2. Instalar las dependencias una sola vez
 
-### Trabajo completo
-
-#### 1. Preparar el entorno e instalar las dependencias
-
-Instalar también [Python 3.12](https://www.python.org/downloads/release/python-31210/). Abrir la terminal en la carpeta donde están [requirements.txt](requirements.txt) y [dependencias.R](dependencias.R). Ejecutar **solo el bloque correspondiente al sistema operativo**, una línea por vez. Si un comando da error, resolverlo antes de continuar.
-
-> **Compatibilidad en Mac.** Para Python 3.12, los paquetes precompilados de [pyproj 3.8.0](https://pypi.org/project/pyproj/3.8.0/#files) están disponibles desde macOS 14 en Apple Silicon (`arm64`) y desde macOS 15 en Intel (`x86_64`). En versiones anteriores de macOS, la instalación puede requerir compilación local.
+Ejecutar el bloque correspondiente al sistema operativo en la terminal integrada de VS Code, una línea por vez. La instalación requiere conexión a internet.
 
 **macOS o Linux**
 
@@ -37,68 +33,69 @@ Instalar también [Python 3.12](https://www.python.org/downloads/release/python-
 python3.12 -m venv .venv
 source .venv/bin/activate
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip check
 Rscript dependencias.R
+```
+
+**Windows (CMD)** · Seleccionar **Símbolo del sistema** en el menú de la terminal.
+
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+Rscript dependencias.R
+```
+
+El archivo `requirements.txt` instala las dependencias de Python en `.venv`; `dependencias.R` instala y verifica las de R y registra su kernel. Al finalizar, debe aparecer el mensaje **Paquetes verificados. Kernel disponible en Jupyter como R (EVyTH 2022)**.
+
+<details>
+<summary>Si surge algún problema durante la instalación</summary>
+
+- Si Python 3.12 no se reconoce, verificar la versión con `python3 --version` (macOS/Linux) o `python --version` (Windows). Si devuelve Python 3.12.x, utilizar `python3 -m venv .venv` o `python -m venv .venv`, respectivamente. En caso contrario, instalar Python 3.12.
+- Si Windows no reconoce `Rscript`, verificar que se encuentre instalado R y agregar su carpeta `bin` al PATH de usuario, o sustituir `Rscript dependencias.R` por `"C:\Program Files\R\R-4.6.2\bin\Rscript.exe" dependencias.R` si esa es la ubicación de la instalación.
+
+Para comprobar los paquetes de Python y los kernels registrados, ejecutar en la terminal con `.venv` activo:
+
+**macOS o Linux**
+
+```bash
+.venv/bin/python -m pip check
+export JUPYTER_PREFER_ENV_PATH=1
 .venv/bin/python -m jupyter kernelspec list
 ```
 
 **Windows (CMD)**
 
 ```cmd
-py -3.12 -m venv .venv
-.venv\Scripts\activate.bat
-.venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pip check
-Rscript dependencias.R
+set "JUPYTER_PREFER_ENV_PATH=1"
 .venv\Scripts\python.exe -m jupyter kernelspec list
 ```
 
-Si el primer comando falla porque no se encuentra `python3.12` o `py`, comprobar la versión con `python3 --version` en macOS o Linux, o con `python --version` en Windows. Si indica **Python 3.12.x**, usar `python3 -m venv .venv` o `python -m venv .venv`, respectivamente, y continuar desde la segunda línea.
+La primera comprobación debe mostrar `No broken requirements found.` y la lista de kernels debe incluir `python3` e `ir` dentro de `.venv`. La variable indicada prioriza el entorno del proyecto en la terminal frente a los kernels generales que tengan el mismo identificador. Si falta el kernel `ir`, volver a ejecutar el instalador de R con `.venv` activo.
 
-Al indicar la ruta de Python dentro de `.venv`, `pip` instala los paquetes en el entorno del proyecto incluso si hay varias versiones de Python en el equipo. Mantener el entorno activo al ejecutar `Rscript dependencias.R` para que R encuentre el mismo Jupyter y registre allí su kernel.
+</details>
 
-#### 2. Comprobar la instalación
+## 3. Ejecutar los notebooks
 
-Antes de abrir los notebooks, verificar los mensajes de la terminal.
+Abrir cada notebook directamente en VS Code, elegir **Seleccionar kernel** en la esquina superior derecha y pulsar **Ejecutar todo**. Esperar a que termine antes de ejecutar el siguiente.
 
-- **Python** · `pip check` debe mostrar `No broken requirements found.`
-- **R** · El instalador debe confirmar que los paquetes se verificaron y que el kernel **R (EVyTH 2022)** está disponible.
-- **Jupyter** · La lista de kernels debe incluir `python3` e `ir` con rutas dentro de `.venv`. Si falta `ir`, volver a activar el entorno, ejecutar `Rscript dependencias.R` y repetir el último comando.
+| Orden | Kernel |
+| --- | --- |
+| 01 a 03 | **Entornos de Python → .venv (Python 3.12)** |
+| 04 a 13 | **Jupyter Kernels → R (EVyTH 2022)** |
 
-#### 3. Abrir JupyterLab y ejecutar los notebooks
+Si el kernel correspondiente no aparece en el menú inicial, elegir **Seleccionar otro kernel**.
 
-Usar el bloque correspondiente **cada vez que se abra el proyecto**, incluida la primera. Si el entorno sigue activo, basta con ejecutar la segunda línea. La instalación del paso 1 se realiza una sola vez.
+<details>
+<summary>Si no aparece R (EVyTH 2022)</summary>
 
-**macOS o Linux**
+En VS Code, seleccionar el intérprete `.venv` mediante **Python: Select Interpreter** en la paleta de comandos y volver a cargar la ventana con **Developer: Reload Window**. Comprobar si aparece el kernel **R (EVyTH 2022)**. Si no aparece, revisar la lista de kernels con los comandos de comprobación de la sección 2.
 
-```bash
-source .venv/bin/activate
-.venv/bin/python -m jupyterlab
-```
+Para verificar que se está usando la biblioteca correcta, ejecutar `.libPaths()` en una celda temporal del notebook de R: la primera ruta debe corresponder a `.venv/evyth-R/4.6` del proyecto.
 
-**Windows (CMD)**
+</details>
 
-```cmd
-.venv\Scripts\activate.bat
-.venv\Scripts\python.exe -m jupyterlab
-```
-
-Mantener la terminal abierta. En JupyterLab, abrir los notebooks en orden, comprobar el kernel en la esquina superior derecha y seleccionar **Run → Run All Cells**. Esperar a que cada notebook finalice sin errores antes de pasar al siguiente.
-
-- **01 a 03** · Seleccionar **Python 3 (ipykernel)**.
-- **04 a 13** · Seleccionar **R (EVyTH 2022)**. También se puede empezar directamente en el 04 con la base incluida en el repositorio.
-
-### Solo R
-
-Con R instalado y la terminal abierta en la raíz del proyecto, ejecutar un único comando.
-
-```bash
-Rscript ejecutar.R
-```
-
-El script [ejecutar.R](ejecutar.R) usa [dependencias.R](dependencias.R) para instalar y verificar los paquetes necesarios. Luego lee las celdas de código de los notebooks **04 a 13** y ejecuta cada notebook en una sesión independiente de R. Muestra el avance en la terminal y guarda las tablas y los gráficos en `resultados/`. Esta opción funciona sin Python ni Jupyter.
-
-El 04 necesita la base que genera el 03 y el diccionario `bases_crudas/evyth_diccionario_registro.csv`. Ambos archivos están incluidos. Para repetir un notebook puntual una vez generados sus insumos, se puede indicar su número. Por ejemplo, `Rscript ejecutar.R 09` vuelve a comparar los tres modelos.
+**Importante:** ejecutar los notebooks en orden, comenzando por el **01** para reproducir el trabajo completo o por el **04** para reproducir únicamente la etapa de Machine Learning.
 
 ## Orden de ejecución y archivos generados
 
@@ -110,11 +107,7 @@ El 04 necesita la base que genera el 03 y el diccionario `bases_crudas/evyth_dic
 | [09](09_Seleccion_Modelo_EVyTH_2022_R.ipynb) y [10](10_Evaluacion_Final_EVyTH_2022_R.ipynb) | Selección por menor RMSE ponderado promedio de validación y evaluación en el 20 % reservado para test. | `resultados/modelos/seleccion/` y `resultados/modelos/modelo_final/` |
 | [11](11_Importancia_Variables_EVyTH_2022_R.ipynb), [12](12_Dependencia_Parcial_EVyTH_2022_R.ipynb) y [13](13_Dependencia_Parcial_Regional_EVyTH_2022_R.ipynb) | Importancia por permutación, dependencia parcial nacional y exploración complementaria por región de destino. | `resultados/interpretacion/` |
 
-**Importante**
-
-Es necesario respetar el orden de ejecución de los notebooks, comenzando por el 01 si se desea reproducir el trabajo completo o por el 04 si se prefiere comenzar directamente en R, ya que los notebooks posteriores utilizan archivos generados en etapas anteriores.
-
-Para agilizar la ejecución, se incluyen en el repositorio algunos archivos correspondientes a los procesos de mayor costo computacional. Esto permite reproducir el análisis sin necesidad de repetir entrenamientos y cálculos que podrían demandar varias horas. De todas formas, también es posible ejecutar estos procesos desde cero siguiendo las indicaciones que se detallan más adelante.
+**Respetar el orden de ejecución**, ya que los notebooks posteriores utilizan archivos generados en las etapas anteriores.
 
 ## Qué cálculos se reutilizan
 
@@ -131,7 +124,7 @@ Para reducir el tiempo de ejecución, el repositorio incluye **siete archivos** 
 
 ### Cómo volver a entrenar desde cero
 
-Para repetir todos los cálculos, trabajar sobre una **copia nueva** del proyecto y mover la carpeta `resultados/` completa fuera de esa copia antes de comenzar. Seguir cualquiera de los dos recorridos. Los notebooks crean las carpetas y guardan los nuevos ajustes en las mismas rutas.
+Para repetir todos los cálculos, trabajar sobre una **copia nueva** del proyecto y mover la carpeta `resultados/` completa fuera de esa copia antes de comenzar. Ejecutar los notebooks en orden, comenzando por el 01 o por el 04. Los notebooks crean las carpetas y guardan los nuevos ajustes en las mismas rutas.
 
 El entrenamiento completo puede llevar varias horas. Si se interrumpe la búsqueda del 07 o del 08, volver a ejecutar el notebook en el mismo entorno para aprovechar los ajustes terminados. Aun con las mismas semillas, el reentrenamiento en otra plataforma puede producir pequeñas diferencias numéricas.
 
